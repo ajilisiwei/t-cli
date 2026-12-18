@@ -162,6 +162,16 @@ test('toDayRow: clock at the offset, labels, first line preview, serif for Latin
   assert.equal(toDayRow(entry('c', 'garbage'), CHINA).time, '')
 })
 
+test('toDayRow / groupByDay: each row carries its link; none without a link function', () => {
+  const at = '2026-11-24T01:41:00.000Z'
+  assert.equal(toDayRow(entry('a', at), CHINA).wordUrl, '')
+  const linkOf = (record: HistoryEntry): string => (record.kind === 'word' ? `/pages/word/index?lemma=${record.input}` : '')
+  assert.equal(toDayRow(entry('a', at), CHINA, linkOf).wordUrl, '/pages/word/index?lemma=concise')
+  const rows = groupByDay([entry('w', at), entry('s', at, { kind: 'sentence' })], CHINA, '2026-11-24', null, linkOf)[0]?.rows ?? []
+  assert.deepEqual(rows.map((row) => [row.id, row.wordUrl]), [['w', '/pages/word/index?lemma=concise'], ['s', '']])
+  assert.equal(groupByDay([entry('w', at)], CHINA, '2026-11-24', null)[0]?.rows[0]?.wordUrl, '')
+})
+
 test('groupByDay: newest day first, newest record first, header counts', () => {
   const today = '2026-11-24'
   const entries = [

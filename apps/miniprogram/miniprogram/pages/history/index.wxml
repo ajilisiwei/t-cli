@@ -120,10 +120,11 @@
           hover-class="pressed"
           hover-stay-time="80"
           data-id="{{item.id}}"
-          bindtap="onToggle"
+          data-url="{{item.wordUrl}}"
+          bindtap="onRow"
           aria-role="button"
-          aria-expanded="{{expandedId === item.id}}"
-          aria-label="{{item.time}} {{item.sourceLabel}} {{item.taskLabel}}：{{item.input}}"
+          aria-expanded="{{!item.wordUrl && expandedId === item.id}}"
+          aria-label="{{item.time}} {{item.sourceLabel}} {{item.taskLabel}}：{{item.input}}{{item.wordUrl ? '，查看单词详情' : ''}}"
         >
           <text class="t-caption entry-time">{{item.time}}</text>
           <view class="entry-main">
@@ -139,6 +140,9 @@
               <text class="label-tag {{item.source === 'cli' ? 'tag-cli' : 'label-tag-soft'}}">{{item.sourceLabel}}</text>
               <text class="label-tag">{{item.taskLabel}}</text>
             </view>
+          </view>
+          <view wx:if="{{item.wordUrl}}" class="entry-go">
+            <t-icon name="chevron-right" tone="accent" size="28" />
           </view>
         </view>
       </view>

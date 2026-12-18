@@ -45,7 +45,7 @@ import { utcOffsetMinutes } from '../../services/platform'
 import { redirectIfInviteRequired } from '../../services/session'
 import { speechStatus, stopSpeaking, toggleSpeech, watchSpeech } from '../../services/speech'
 import { bindPageLook, currentTheme, type Theme } from '../../services/theme'
-import { toast } from '../../services/ui'
+import { openPage, toast } from '../../services/ui'
 
 const HISTORY_PAGE = '/pages/history/index'
 /** A ULID for a new note; `Math.random` is enough for an idempotency key. */
@@ -378,7 +378,7 @@ Page({
   onRecords() {
     const { lemma } = this.data
     if (lemma === '') return
-    wx.navigateTo({ url: `${HISTORY_PAGE}?q=${encodeURIComponent(lemma)}`, fail: () => undefined })
+    openPage(`${HISTORY_PAGE}?q=${encodeURIComponent(lemma)}`)
   },
 
   syncSpeech(speech: SpeechStatus) {

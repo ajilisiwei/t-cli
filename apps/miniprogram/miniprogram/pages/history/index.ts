@@ -4,8 +4,10 @@
  * A day strip with each day's count (`GET /v1/entries/days`; empty days are
  * greyed), a calendar to jump to any day, a source filter (全部 / 手机 / CLI)
  * and a debounced search narrow `GET /v1/entries/history`. Infinite scroll;
- * the unfiltered first page is cached so records stay readable offline;
- * tapping a row shows the stored result instead of asking again.
+ * the unfiltered first page is cached so records stay readable offline.
+ * Tapping a word lookup or a short English phrase opens 单词详情 (as in
+ * 笔记本); tapping any other row shows the stored result instead of asking
+ * again.
  */
 import { errorMessage } from '../../lib/api'
 import { EMPTY_HISTORY, appendPage, readHistoryPage, type HistoryState } from '../../lib/history'
@@ -29,14 +31,18 @@ import {
   type DayGroup,
   type DayRange,
   type RecordFilter,
+  type RecordLink,
   type SourceChip,
   type StripChip,
 } from '../../lib/history-days'
+import { wordPageUrl } from '../../lib/lookup-view'
+import { recordLemma } from '../../lib/output'
 import { fetchEntryDays, fetchHistory } from '../../services/endpoints'
 import { utcOffsetMinutes } from '../../services/platform'
 import { redirectIfInviteRequired } from '../../services/session'
 import { STORAGE_KEYS, readStorage, writeStorage } from '../../services/storage'
 import { bindPageLook, currentTheme, type Theme } from '../../services/theme'
+import { openPage } from '../../services/ui'
 
 interface HistoryData {
   theme: Theme
@@ -88,6 +94,13 @@ const initialData: HistoryData = {
 }
 
 type ValueEvent = WechatMiniprogram.BaseEvent<Record<string, never>, { value?: string; date?: string; empty?: boolean }>
+type RowEvent = WechatMiniprogram.BaseEvent<Record<string, never>, { id?: string; url?: string }>
+
+/** A record's 单词详情 (its word or short phrase), or '' when it has none. */
+const recordLink: RecordLink = (entry) => {
+  const lemma = recordLemma(entry)
+  return lemma === null ? '' : wordPageUrl(lemma, { entryId: entry.id })
+}
 
 const decodeParam = (value: string | undefined): string => {
   try {
@@ -139,7 +152,7 @@ Page({
     this.history = history
     const searching = normalizeHistoryQuery(this.filter.q) !== ''
     this.setData({
-      groups: groupByDay(history.entries, this.offset, this.data.today, searching ? null : this.counts),
+      groups: groupByDay(history.entries, this.offset, this.data.today, searching ? null : this.counts, recordLink),
       hasMore: history.hasMore,
       emptyText: emptyRecordsText(this.filter),
       ...extra,
@@ -194,8 +207,13 @@ Page({
     else void this.onLoadMore()
   },
 
-  onToggle(event: WechatMiniprogram.BaseEvent<Record<string, never>, { id?: string }>) {
-    const id = event.currentTarget.dataset.id ?? ''
+  /** A word or phrase record opens 单词详情; any other record expands in place. */
+  onRow(event: RowEvent) {
+    const { id = '', url = '' } = event.currentTarget.dataset
+    if (url !== '') {
+      openPage(url)
+      return
+    }
     this.setData({ expandedId: this.data.expandedId === id ? '' : id })
   },
 

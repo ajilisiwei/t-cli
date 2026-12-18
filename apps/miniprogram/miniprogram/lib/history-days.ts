@@ -239,6 +239,8 @@ export interface DayRow {
   readonly taskLabel: string
   /** Latin input reads in the serif; Chinese in the system font. */
   readonly serif: boolean
+  /** 单词详情 for the record's word or phrase; '' = the row expands instead. */
+  readonly wordUrl: string
 }
 
 export interface DayGroup {
@@ -264,7 +266,12 @@ const instantOf = (entry: HistoryEntry): number => {
   return Number.isNaN(ms) ? 0 : ms
 }
 
-export function toDayRow(entry: HistoryEntry, offsetMinutes: number): DayRow {
+/** Where a record's row leads: a 单词详情 URL, or '' to expand in place. */
+export type RecordLink = (entry: HistoryEntry) => string
+
+const noLink: RecordLink = () => ''
+
+export function toDayRow(entry: HistoryEntry, offsetMinutes: number, linkOf: RecordLink = noLink): DayRow {
   const ms = Date.parse(entry.createdAt)
   const source: SourceFilter = entry.source === 'cli' ? 'cli' : 'mp'
   return {
@@ -277,6 +284,7 @@ export function toDayRow(entry: HistoryEntry, offsetMinutes: number): DayRow {
     sourceLabel: SOURCE_NAMES[source],
     taskLabel: TASK_LABELS[entry.task] ?? entry.task,
     serif: !CJK_RE.test(entry.input),
+    wordUrl: linkOf(entry),
   }
 }
 
@@ -285,12 +293,14 @@ export function toDayRow(entry: HistoryEntry, offsetMinutes: number): DayRow {
  * a day (a CLI record pushed late has a newer seq but an older time).
  * `counts` (from the days endpoint) gives each header the day's full count
  * while only part of it is loaded; null (e.g. while searching) counts the rows.
+ * `linkOf` gives each row its 单词详情 URL (passed in: lib modules import no values).
  */
 export function groupByDay(
   entries: readonly HistoryEntry[],
   offsetMinutes: number,
   today: string,
   counts: Readonly<Record<string, number>> | null,
+  linkOf: RecordLink = noLink,
 ): DayGroup[] {
   const byDate = new Map<string, HistoryEntry[]>()
   for (const entry of entries) {
@@ -301,7 +311,7 @@ export function groupByDay(
   return [...byDate.entries()]
     .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
     .map(([date, list]) => {
-      const rows = [...list].sort((a, b) => instantOf(b) - instantOf(a)).map((entry) => toDayRow(entry, offsetMinutes))
+      const rows = [...list].sort((a, b) => instantOf(b) - instantOf(a)).map((entry) => toDayRow(entry, offsetMinutes, linkOf))
       const header = date === '' ? { label: '时间未知', full: '' } : dayHeader(date, today)
       const count = Math.max(counts?.[date] ?? 0, rows.length)
       return { date, ...header, countLabel: `${count} 条`, rows }

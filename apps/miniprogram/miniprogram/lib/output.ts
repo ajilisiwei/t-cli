@@ -7,6 +7,7 @@
  *  - a detail-mode check puts the corrected text alone on the first line,
  *    then a blank line, then the analysis.
  */
+import type { HistoryEntry } from './types'
 
 export interface FirstLineSplit {
   /** First non-empty line, trimmed, without `**` markers. */
@@ -48,6 +49,47 @@ export function parseWordHeadline(output: string): WordHeadline | null {
   const match = HEADLINE_RE.exec(first)
   if (match === null) return null
   return { head: match[1] ?? '', ipa: (match[2] ?? '').trim(), gloss: (match[3] ?? '').trim(), rest }
+}
+
+// ---------------------------------------------------------------- a record's word
+
+/** `POST /v1/lookup` takes at most this many code points of `word`. */
+const LOOKUP_WORD_MAX = 64
+/** The word-lookup prompt's answer for a string that is no English word. */
+const UNRECOGNIZED_RE = /无法识别/
+/** One English word: letters, apostrophes and hyphens. */
+const ENGLISH_WORD_RE = /^[A-Za-z][A-Za-z'’-]*$/
+/** A short English term of 2–4 words: the server's word-item shape, no punctuation. */
+const ENGLISH_PHRASE_RE = /^[A-Za-z][A-Za-z'’-]*(?: [A-Za-z][A-Za-z'’-]*){1,3}$/
+
+/** The fields of a record {@link recordLemma} reads. */
+export type LemmaSource = Pick<HistoryEntry, 'task' | 'kind' | 'input' | 'output' | 'correctedInput'>
+
+const collapseSpaces = (text: string): string => text.trim().replace(/\s+/g, ' ')
+
+function candidateLemma(record: LemmaSource): string | null {
+  const input = collapseSpaces(record.input)
+  if (record.kind === 'sentence') return ENGLISH_PHRASE_RE.test(input) ? input : null
+  if (record.kind !== 'word' || UNRECOGNIZED_RE.test(splitFirstLine(record.output).first)) return null
+  const head = record.correctedInput ?? parseWordHeadline(record.output)?.head ?? null
+  return head ?? (ENGLISH_WORD_RE.test(input) ? input : null)
+}
+
+/**
+ * The English word or phrase a record's 单词详情 opens with, or null when it
+ * has none (same head as the CLI's /note and the nightly pipeline):
+ *  - a word lookup: the spelling correction, else the term before the IPA
+ *    (a Chinese term gives its English translation: 苹果 → apple); an old
+ *    record without the IPA falls back to an English input; an
+ *    unrecognized word has none;
+ *  - a translated English phrase of 2–4 words (take off): the phrase;
+ *  - any other sentence, paragraph or grammar check: none.
+ */
+export function recordLemma(record: LemmaSource): string | null {
+  if (record.task !== 'translate') return null
+  const lemma = candidateLemma(record)
+  const clean = lemma === null ? '' : collapseSpaces(lemma)
+  return clean !== '' && codePointLength(clean) <= LOOKUP_WORD_MAX ? clean : null
 }
 
 /**
