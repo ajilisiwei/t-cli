@@ -89,6 +89,12 @@ test('recordLemma: an old lookup without the IPA falls back to an English input 
   assert.equal(recordLemma(record({ input: '苹果', output: 'apple' })), null)
 })
 
+test('recordLemma: a stored correction must be English; an empty one is ignored', () => {
+  assert.equal(recordLemma(record({ correctedInput: '' })), 'meticulous')
+  assert.equal(recordLemma(record({ correctedInput: '  ' })), 'meticulous')
+  assert.equal(recordLemma(record({ correctedInput: '一丝不苟' })), null)
+})
+
 test('recordLemma: an unrecognized word opens nothing', () => {
   assert.equal(recordLemma(record({ input: 'qwzxkj', output: 'qwzxkj — 无法识别的单词\n这不是一个英文单词' })), null)
 })

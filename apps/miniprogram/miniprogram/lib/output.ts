@@ -61,6 +61,8 @@ const UNRECOGNIZED_RE = /无法识别/
 const ENGLISH_WORD_RE = /^[A-Za-z][A-Za-z'’-]*$/
 /** A short English term of 2–4 words: the server's word-item shape, no punctuation. */
 const ENGLISH_PHRASE_RE = /^[A-Za-z][A-Za-z'’-]*(?: [A-Za-z][A-Za-z'’-]*){1,3}$/
+/** English words only: what every lemma must be, whatever field it came from. */
+const ENGLISH_TERM_RE = /^[A-Za-z][A-Za-z'’-]*(?: [A-Za-z][A-Za-z'’-]*)*$/
 
 /** The fields of a record {@link recordLemma} reads. */
 export type LemmaSource = Pick<HistoryEntry, 'task' | 'kind' | 'input' | 'output' | 'correctedInput'>
@@ -71,8 +73,8 @@ function candidateLemma(record: LemmaSource): string | null {
   const input = collapseSpaces(record.input)
   if (record.kind === 'sentence') return ENGLISH_PHRASE_RE.test(input) ? input : null
   if (record.kind !== 'word' || UNRECOGNIZED_RE.test(splitFirstLine(record.output).first)) return null
-  const head = record.correctedInput ?? parseWordHeadline(record.output)?.head ?? null
-  return head ?? (ENGLISH_WORD_RE.test(input) ? input : null)
+  const head = collapseSpaces(record.correctedInput ?? '') || parseWordHeadline(record.output)?.head
+  return head || (ENGLISH_WORD_RE.test(input) ? input : null)
 }
 
 /**
@@ -87,9 +89,8 @@ function candidateLemma(record: LemmaSource): string | null {
  */
 export function recordLemma(record: LemmaSource): string | null {
   if (record.task !== 'translate') return null
-  const lemma = candidateLemma(record)
-  const clean = lemma === null ? '' : collapseSpaces(lemma)
-  return clean !== '' && codePointLength(clean) <= LOOKUP_WORD_MAX ? clean : null
+  const lemma = collapseSpaces(candidateLemma(record) ?? '')
+  return ENGLISH_TERM_RE.test(lemma) && codePointLength(lemma) <= LOOKUP_WORD_MAX ? lemma : null
 }
 
 /**
