@@ -53,18 +53,28 @@ export function lookupGloss(result: LookupResult): string {
   return result.entry.senses[0]?.gloss.trim() ?? ''
 }
 
+export const WORD_PAGE = '/pages/word/index'
+
+export interface WordPageOptions {
+  /** The sentence the word was tapped in (在本句中). */
+  readonly sentence?: string
+  /** The record the word comes from. */
+  readonly entryId?: string | null
+}
+
 /**
- * 完整释义: `/pages/word/index?lemma=…&sentence=…&entryId=…`. Every key is
- * present (empty when unknown); `sentence` is cut to
- * {@link WORD_PAGE_SENTENCE_MAX} code points.
+ * 单词详情: `/pages/word/index?lemma=…[&sentence=…][&entryId=…]`, the one
+ * link every screen opens it with. Empty options are left out; `sentence` is
+ * cut to {@link WORD_PAGE_SENTENCE_MAX} code points.
  */
-export function wordPageUrl(lemma: string, sentence: string, entryId: string | null): string {
-  const clipped = Array.from(sentence.trim()).slice(0, WORD_PAGE_SENTENCE_MAX).join('')
-  return (
-    `/pages/word/index?lemma=${encodeURIComponent(lemma.trim())}` +
-    `&sentence=${encodeURIComponent(clipped)}` +
-    `&entryId=${encodeURIComponent(entryId ?? '')}`
-  )
+export function wordPageUrl(lemma: string, options: WordPageOptions = {}): string {
+  const sentence = Array.from((options.sentence ?? '').trim()).slice(0, WORD_PAGE_SENTENCE_MAX).join('')
+  const entryId = options.entryId ?? ''
+  return [
+    `${WORD_PAGE}?lemma=${encodeURIComponent(lemma.trim())}`,
+    ...(sentence === '' ? [] : [`sentence=${encodeURIComponent(sentence)}`]),
+    ...(entryId === '' ? [] : [`entryId=${encodeURIComponent(entryId)}`]),
+  ].join('&')
 }
 
 export interface RevealInput {
