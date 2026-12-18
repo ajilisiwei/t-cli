@@ -178,6 +178,13 @@
   flex-direction: column;
 }
 
+/* A record that opens 单词详情: the disclosure chevron, centred on the row. */
+.entry-go {
+  flex-shrink: 0;
+  display: flex;
+  align-self: center;
+}
+
 .entry-input {
   display: block;
   word-break: break-word;

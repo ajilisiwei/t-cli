@@ -28,3 +28,19 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
     })
   })
 }
+
+/** WeChat keeps at most 10 pages; from this depth a page replaces the current one. */
+const PAGE_STACK_REPLACE_DEPTH = 9
+
+/**
+ * Opens a page, replacing the current one once the stack is nearly full:
+ * screens that link to each other (单词详情 ↔ 查询记录) can be chained
+ * without the 11th tap failing silently.
+ */
+export function openPage(url: string): void {
+  if (getCurrentPages().length >= PAGE_STACK_REPLACE_DEPTH) {
+    wx.redirectTo({ url, fail: () => undefined })
+    return
+  }
+  wx.navigateTo({ url, fail: () => undefined })
+}

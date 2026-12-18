@@ -31,7 +31,7 @@ apps/miniprogram/
       utf8.ts                incremental UTF-8 decoder (chunks may split a character)
       ndjson.ts              line splitter + stream event parser for /v1/ai/translate
       result.ts              result state machine, direction label / flip
-      output.ts              word headline (term /IPA/ gloss), first line, markdown cleanup
+      output.ts              word headline (term /IPA/ gloss), a record's word for 单词详情, first line, markdown cleanup
       word-diff.ts           word-level diff for 纠错
       user-code.ts           tcli://device?code=NNNNNN and typed 6-digit codes
       history.ts             history paging, row and time formatting

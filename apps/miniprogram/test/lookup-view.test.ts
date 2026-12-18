@@ -49,13 +49,15 @@ test('sheetView: lemma, US IPA, the written form when it differs, context and se
   assert.equal(lookupGloss(RESULT), '决定；决策')
 })
 
-test('wordPageUrl: every key present, encoded, sentence cut to 300 code points', () => {
+test('wordPageUrl: lemma encoded, empty options left out, sentence cut to 300 code points', () => {
+  assert.equal(wordPageUrl('look forward to'), '/pages/word/index?lemma=look%20forward%20to')
   assert.equal(
-    wordPageUrl('look forward to', 'I look forward to it & you?', '01JABCDEFGHJKMNPQRSTVWXYZ0'),
+    wordPageUrl('look forward to', { sentence: 'I look forward to it & you?', entryId: '01JABCDEFGHJKMNPQRSTVWXYZ0' }),
     '/pages/word/index?lemma=look%20forward%20to&sentence=I%20look%20forward%20to%20it%20%26%20you%3F&entryId=01JABCDEFGHJKMNPQRSTVWXYZ0',
   )
-  assert.equal(wordPageUrl('set', '', null), '/pages/word/index?lemma=set&sentence=&entryId=')
-  const url = wordPageUrl('a', '字'.repeat(500), null)
+  assert.equal(wordPageUrl(' set ', { sentence: '  ', entryId: null }), '/pages/word/index?lemma=set')
+  assert.equal(wordPageUrl('decision', { entryId: '01J' }), '/pages/word/index?lemma=decision&entryId=01J')
+  const url = wordPageUrl('a', { sentence: '字'.repeat(500) })
   const sentence = decodeURIComponent(/sentence=([^&]*)/.exec(url)?.[1] ?? '')
   assert.equal(Array.from(sentence).length, WORD_PAGE_SENTENCE_MAX)
 })

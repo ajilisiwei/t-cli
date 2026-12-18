@@ -36,7 +36,6 @@ import {
   toSavedNote,
   withSaved,
   wordNoteInput,
-  wordPageUrl,
   wordView,
   type NotebookList,
   type UnitRecord,
@@ -257,15 +256,6 @@ test('summaryView: caption, bar without empty levels, full legend', () => {
   assert.deepEqual(view.legend.map((s) => s.label), ['新加', '学习中', '已掌握'])
   assert.equal(view.barAria, '新加 40，学习中 92，已掌握 0')
   assert.deepEqual(summaryView({ ...summary, levels: { new: 0, learning: 0, mastered: 0 } }).bar, [])
-})
-
-test('wordPageUrl encodes the lemma and optional sentence and record', () => {
-  assert.equal(wordPageUrl('look forward to'), '/pages/word/index?lemma=look%20forward%20to')
-  assert.equal(
-    wordPageUrl('decision', { sentence: 'A & B?', entryId: '01J' }),
-    '/pages/word/index?lemma=decision&sentence=A%20%26%20B%3F&entryId=01J',
-  )
-  assert.equal(wordPageUrl('x', { sentence: '', entryId: '' }), '/pages/word/index?lemma=x')
 })
 
 test('lemmaKey matches the server: quotes straightened, spaces collapsed, lowercased', () => {

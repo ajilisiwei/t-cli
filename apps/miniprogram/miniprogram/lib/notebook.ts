@@ -279,17 +279,7 @@ export function summaryView(summary: NotesSummary): SummaryView {
 
 // ---------------------------------------------------------------- word page link
 
-export const WORD_PAGE = '/pages/word/index'
-
-/** `/pages/word/index?lemma=…[&sentence=…][&entryId=…]`. */
-export function wordPageUrl(lemma: string, options: { readonly sentence?: string; readonly entryId?: string } = {}): string {
-  const params = [`lemma=${encodeURIComponent(lemma)}`]
-  if (options.sentence !== undefined && options.sentence !== '') params.push(`sentence=${encodeURIComponent(options.sentence)}`)
-  if (options.entryId !== undefined && options.entryId !== '') params.push(`entryId=${encodeURIComponent(options.entryId)}`)
-  return `${WORD_PAGE}?${params.join('&')}`
-}
-
-/** What a word note opens: its lemma, else its text. */
+/** What a word note opens (lib/lookup-view `wordPageUrl`): its lemma, else its text. */
 export function noteLemma(note: Note): string {
   return note.lemma ?? note.text
 }

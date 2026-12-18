@@ -7,6 +7,7 @@
  * or sentence expands in place with its stars editor (option B), 朗读 and 删除.
  */
 import { errorMessage, isApiError } from '../../lib/api'
+import { wordPageUrl } from '../../lib/lookup-view'
 import {
   EMPTY_NOTEBOOK,
   EMPTY_NOTEBOOK_FILTER,
@@ -26,7 +27,6 @@ import {
   starChips,
   summaryView,
   toNoteRow,
-  wordPageUrl,
   type KindTab,
   type NotebookFilter,
   type NotebookList,

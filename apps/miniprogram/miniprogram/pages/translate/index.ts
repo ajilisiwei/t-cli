@@ -332,7 +332,7 @@ Page({
     const view: Partial<ResultData> = {
       headline,
       headSize: headline === null ? '' : headSizeOf(headline.head),
-      wordLink: done && headline !== null ? wordPageUrl(headline.head, '', state.entryId) : '',
+      wordLink: done && headline !== null ? wordPageUrl(headline.head, { entryId: state.entryId }) : '',
       text: state.text,
       english: outputIsEnglish(state.srcLang),
       meta:
@@ -712,7 +712,7 @@ Page({
     if (english === null || selection === null || lookup === null) return
     const sentence = sentenceAround(english.text, english.words, selection, WORD_PAGE_SENTENCE_MAX)
     const entryId = this.runner?.current().state.entryId ?? null
-    wx.navigateTo({ url: wordPageUrl(lookup.lemma, sentence, entryId), fail: () => undefined })
+    wx.navigateTo({ url: wordPageUrl(lookup.lemma, { sentence, entryId }), fail: () => undefined })
   },
 
   /** The sheet's two notes: the looked-up word (or phrase) and the phrase it sits in. */
